@@ -11,21 +11,21 @@ pub struct ZeroOrMoreRep<T>(pub T);
 pub struct OneRep<T>(pub T);
 
 pub trait Pattern {
+    type MayCapture;
     type Capture;
-    type NCapture;
-    fn find_p(&self) -> Self::NCapture {
+    fn find_p(&self) -> Self::Capture {
         panic!()
     }
 }
 
 impl Pattern for BasicPattern {
-    type Capture = String;
-    type NCapture = ();
+    type MayCapture = String;
+    type Capture = ();
 }
 
 impl Pattern for NullPattern {
+    type MayCapture = ();
     type Capture = ();
-    type NCapture = ();
 }
 
 // sequential pattern
@@ -34,8 +34,8 @@ where
     T0: Pattern,
     T: Pattern,
 {
+    type MayCapture = (T0::MayCapture, T::MayCapture);
     type Capture = (T0::Capture, T::Capture);
-    type NCapture = (T0::NCapture, T::NCapture);
 }
 
 impl<T0, T> Pattern for ZeroOrMoreRep<(ContiniousCapture<T0>, T)>
@@ -43,8 +43,8 @@ where
     T0: Pattern,
     T: Pattern,
 {
+    type MayCapture = (T0::MayCapture, T::MayCapture);
     type Capture = (T0::Capture, T::Capture);
-    type NCapture = (T0::NCapture, T::NCapture);
 }
 
 impl<T0, T> Pattern for ZeroOrMoreRep<(T0, T)>
@@ -52,36 +52,36 @@ where
     T0: Pattern,
     T: Pattern,
 {
+    type MayCapture = (Vec<T0::MayCapture>, T::MayCapture);
     type Capture = (Vec<T0::Capture>, T::Capture);
-    type NCapture = (Vec<T0::NCapture>, T::NCapture);
 }
 
 impl<T> Pattern for NoCapture<T>
 where
     T: Pattern,
 {
-    type Capture = T::Capture;
+    type MayCapture = T::MayCapture;
 
-    type NCapture = T::NCapture;
+    type Capture = T::Capture;
 }
 
 impl<T> Pattern for Capture<T>
 where
     T: Pattern,
 {
-    type Capture = T::Capture;
+    type MayCapture = T::MayCapture;
 
-    type NCapture = T::Capture;
+    type Capture = T::MayCapture;
 }
 
 pub struct MapVec<F, T>(pub F, fn(F) -> T);
 impl<T, I, F> Pattern for MapVec<F, T>
 where
-    T: Pattern<Capture = Vec<I>>,
+    T: Pattern<MayCapture = Vec<I>>,
 {
-    type Capture = Vec<T>;
+    type MayCapture = Vec<T>;
 
-    type NCapture = ();
+    type Capture = ();
 }
 
 #[cfg(test)]

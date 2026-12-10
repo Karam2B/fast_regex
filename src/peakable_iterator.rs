@@ -7,9 +7,9 @@ use std::{cmp, marker::PhantomData, ptr::NonNull};
 
 /// Iterator by bytes over string with the ability to peek ahead and match start
 ///
-/// This should conceptually work similar to `(std::slice::Iter<u8>, Vec<char>)`
+/// This should conceptually work similar to `(iterator: std::slice::Iter<u8>, peaked_values: Vec<char>)`
 /// but designed to be more efficient.
-pub struct Chars<'haystack> {
+pub struct PeakableIterator<'haystack> {
     /// The pointer to the next element, or the past-the-end location
     /// if the iterator is empty
     pub(crate) next: NonNull<u8>,
@@ -71,7 +71,7 @@ impl fmt::Debug for PinnedRange<'_> {
     }
 }
 
-impl<'haystack> Chars<'haystack> {
+impl<'haystack> PeakableIterator<'haystack> {
     pub fn new(str: &'haystack str) -> Self {
         let search_byte = str.as_bytes();
         let len = search_byte.len();

@@ -419,7 +419,7 @@ fn capturing_group_test() {
 }
 
 pub mod pointer_ideal_matching {
-    use crate::peakable_iterator::{Chars, OpResult};
+    use crate::peakable_iterator::{OpResult, PeakableIterator};
 
     #[derive(Debug, PartialEq)]
     pub struct MatchResult<'haystack, C> {
@@ -439,7 +439,7 @@ pub mod pointer_ideal_matching {
         let pattern_bytes = pattern.as_bytes();
         let mut result: Vec<&str> = Vec::new();
 
-        let mut chars = Chars::new(search);
+        let mut chars = PeakableIterator::new(search);
 
         // to search for `el` in `hello woeld`:
 
@@ -492,7 +492,7 @@ pub mod pointer_ideal_matching {
 
         let mut result = Vec::<MatchResult<'haystack, &'haystack str>>::new();
 
-        let mut chars = Chars::new(search);
+        let mut chars = PeakableIterator::new(search);
 
         match chars.peek(pattern_bytes.len()) {
             OpResult::Success => {}
@@ -599,7 +599,7 @@ pub mod pointer_ideal_matching {
 
         let mut result = Vec::<MatchResult<'haystack, (&'haystack str, &'haystack str)>>::new();
 
-        let mut chars = Chars::new(search);
+        let mut chars = PeakableIterator::new(search);
 
         let mut point = chars.peek_shift + chars.peek_len;
         match chars.peek(pattern_bytes.len()) {
@@ -706,7 +706,7 @@ pub mod pointer_ideal_matching {
 
         let mut result = Vec::<&str>::new();
 
-        let mut chars = Chars::new(search);
+        let mut chars = PeakableIterator::new(search);
 
         match chars.peek(pattern_bytes.len()) {
             OpResult::Success => {}
@@ -802,7 +802,7 @@ pub mod pointer_ideal_matching {
     /// pattern `(__)*2`
     pub fn many_on_repeat_2(search: &str) -> Vec<&str> {
         let mut result = Vec::<&str>::new();
-        let mut chars = Chars::new(search);
+        let mut chars = PeakableIterator::new(search);
 
         loop {
             // `(__)*` — a failed peek means there is not enough text for another pair.
@@ -849,7 +849,7 @@ pub mod pointer_ideal_matching {
     /// pattern `(__)?2`
     pub fn many_on_repeat_3(search: &str) -> Vec<&str> {
         let mut result = Vec::<&str>::new();
-        let mut chars = Chars::new(search);
+        let mut chars = PeakableIterator::new(search);
 
         loop {
             // `(__)?` — keep one pair when it matches, otherwise test `2` at `next`.
@@ -888,7 +888,7 @@ pub mod pointer_ideal_matching {
     /// pattern `(__){2,3}2`
     pub fn many_on_repeat_4(search: &str) -> Vec<&str> {
         let mut result = Vec::<&str>::new();
-        let mut chars = Chars::new(search);
+        let mut chars = PeakableIterator::new(search);
 
         loop {
             // Take two `__` pairs, and a third when it is present.
